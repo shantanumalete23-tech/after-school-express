@@ -1,0 +1,80 @@
+{
+ "info": {
+  "name": "After School",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "lessonId",
+   "value": "PASTE_A_LESSON_ID"
+  }
+ ],
+ "item": [
+  {
+   "name": "All lessons",
+   "request": {
+    "method": "GET",
+    "url": "https://m01019707-after-school.onrender.com/lessons",
+    "header": []
+   }
+  },
+  {
+   "name": "New order",
+   "request": {
+    "method": "POST",
+    "url": "https://m01019707-after-school.onrender.com/orders",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Test User\", \"phone\": \"07123456789\", \"lessonIDs\": [\"{{lessonId}}\"], \"space\": 1, \"items\": [{\"lessonID\": \"{{lessonId}}\", \"quantity\": 1}]}"
+    }
+   }
+  },
+  {
+   "name": "Update lesson",
+   "request": {
+    "method": "PUT",
+    "url": "https://m01019707-after-school.onrender.com/lessons/{{lessonId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"space\": 5}"
+    }
+   }
+  },
+  {
+   "name": "Search",
+   "request": {
+    "method": "GET",
+    "url": "https://m01019707-after-school.onrender.com/search?q=a",
+    "header": []
+   }
+  },
+  {
+   "name": "Enrolment",
+   "request": {
+    "method": "GET",
+    "url": "https://m01019707-after-school.onrender.com/enrolment/{{lessonId}}",
+    "header": []
+   }
+  },
+  {
+   "name": "Missing image",
+   "request": {
+    "method": "GET",
+    "url": "https://m01019707-after-school.onrender.com/images/none.png",
+    "header": []
+   }
+  }
+ ]
+}
