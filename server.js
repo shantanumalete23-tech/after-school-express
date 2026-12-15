@@ -32,6 +32,19 @@ app.get('/lessons', async (req, res) => {
   res.json(await db.collection('lesson').find().toArray());
 });
 
+app.get('/search', async (req, res) => {
+  // escape special characters so the text is searched literally
+  const text = String(req.query.q || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = { $regex: text, $options: 'i' };
+  const results = await db.collection('lesson').aggregate([
+    // numbers are turned into strings so they can be searched
+    { $addFields: { priceText: { $toString: '$price' }, spaceText: { $toString: '$space' } } },
+    { $match: { $or: [{ topic: match }, { location: match }, { priceText: match }, { spaceText: match }] } },
+    { $project: { priceText: 0, spaceText: 0 } }
+  ]).toArray();
+  res.json(results);
+});
+
 app.post('/orders', async (req, res) => {
   const { name, phone, lessonIDs, space, items } = req.body || {};
   if (typeof name !== 'string' || typeof phone !== 'string' ||
