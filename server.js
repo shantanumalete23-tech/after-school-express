@@ -43,6 +43,17 @@ app.post('/orders', async (req, res) => {
   res.status(201).json({ insertedId: result.insertedId });
 });
 
+app.put('/lessons/:id', async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
+  const changes = { ...req.body };
+  delete changes._id; // MongoDB ids cannot be changed
+  if (Object.keys(changes).length === 0) return res.status(400).json({ error: 'Nothing to update' });
+  const result = await db.collection('lesson')
+    .updateOne({ _id: new ObjectId(req.params.id) }, { $set: changes });
+  if (result.matchedCount === 0) return res.status(404).json({ error: 'Lesson not found' });
+  res.json({ updated: result.modifiedCount });
+});
+
 // Error handler
 app.use((err, req, res, next) => {
   console.error(err);
