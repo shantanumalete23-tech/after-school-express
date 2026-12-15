@@ -22,6 +22,10 @@ app.use((req, res, next) => {
   next();
 });
 
+// Static file middleware, followed by the error for a missing image
+app.use('/images', express.static(path.join(__dirname, 'images')));
+app.use('/images', (req, res) => res.status(404).json({ error: 'Image file does not exist' }));
+
 const client = new MongoClient(process.env.MONGODB_URI);
 client.connect().then(() => {
   db = client.db('afterschool');
