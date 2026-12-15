@@ -26,6 +26,16 @@ app.use((req, res, next) => {
 app.use('/images', express.static(path.join(__dirname, 'images')));
 app.use('/images', (req, res) => res.status(404).json({ error: 'Image file does not exist' }));
 
+app.get('/lessons', async (req, res) => {
+  res.json(await db.collection('lesson').find().toArray());
+});
+
+// Error handler
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: 'Server error' });
+});
+
 const client = new MongoClient(process.env.MONGODB_URI);
 client.connect().then(() => {
   db = client.db('afterschool');
