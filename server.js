@@ -67,6 +67,29 @@ app.put('/lessons/:id', async (req, res) => {
   res.json({ updated: result.modifiedCount });
 });
 
+app.get('/teachers', async (req, res) => {
+  res.json(await db.collection('teacher').find().toArray());
+});
+
+app.get('/teachers/:id/lessons', async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
+  const teacher = await db.collection('teacher').findOne({ _id: new ObjectId(req.params.id) });
+  if (!teacher) return res.status(404).json({ error: 'Teacher not found' });
+  res.json(await db.collection('lesson').find({ _id: { $in: teacher.lessonIds } }).toArray());
+});
+
+// Enrolment: add up the quantities ordered for one lesson
+app.get('/enrolment/:lessonid', async (req, res) => {
+  const id = req.params.lessonid;
+  if (!ObjectId.isValid(id)) return res.status(400).json({ error: 'Invalid id' });
+  const result = await db.collection('order').aggregate([
+    { $unwind: '$items' },
+    { $match: { 'items.lessonID': id } },
+    { $group: { _id: null, total: { $sum: '$items.quantity' } } }
+  ]).toArray();
+  res.json({ lessonID: id, enrolment: result.length ? result[0].total : 0 });
+});
+
 // Error handler
 app.use((err, req, res, next) => {
   console.error(err);
