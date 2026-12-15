@@ -22,12 +22,25 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(express.json());
+
 // Static file middleware, followed by the error for a missing image
 app.use('/images', express.static(path.join(__dirname, 'images')));
 app.use('/images', (req, res) => res.status(404).json({ error: 'Image file does not exist' }));
 
 app.get('/lessons', async (req, res) => {
   res.json(await db.collection('lesson').find().toArray());
+});
+
+app.post('/orders', async (req, res) => {
+  const { name, phone, lessonIDs, space, items } = req.body || {};
+  if (typeof name !== 'string' || typeof phone !== 'string' ||
+      !/^[A-Za-z]+( [A-Za-z]+)*$/.test(name) || !/^[0-9]+$/.test(phone) ||
+      !Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ error: 'Invalid order' });
+  }
+  const result = await db.collection('order').insertOne({ name, phone, lessonIDs, space, items });
+  res.status(201).json({ insertedId: result.insertedId });
 });
 
 // Error handler
