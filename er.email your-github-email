@@ -1,0 +1,10 @@
+[33m78f9fa6[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Add README, Postman collection and AI declaration
+[33mdeda472[m Add teacher and enrolment routes
+[33m0be484b[m Add full text search route
+[33mf6baa1f[m Add PUT route to update lessons
+[33mf4748e2[m Add POST orders route with validation
+[33m96c2076[m Add GET lessons route and error handler
+[33mbf1a5cd[m Add database seed script
+[33me6ac612[m Serve lesson images with missing file error
+[33mb744da1[m Add logger and CORS middleware
+[33ma111e23[m Set up Express server and MongoDB connection
